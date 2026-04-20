@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frequência da Prosperidade | Diagnóstico Automático</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+    
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #F8F9F9;
+        color: #2C3E50;
+    }
+
+    .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 300px;
+        max-height: 400px;
+    }
+
+    .score-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .score-btn.active {
+        background-color: #E67E22;
+        color: white;
+        border-color: #E67E22;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(230, 126, 34, 0.3);
+    }
+
+    .score-btn.active span {
+        color: white !important;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #4A235A; border-radius: 10px; }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- 
+    Palette Name: Energetic Sunset 
+    Colors: Purple (#4A235A), Orange (#E67E22), Yellow (#F1C40F), Green (#27AE60), Red (#C0392B)
+    Confirmation: NEITHER Mermaid JS NOR SVG were used. 
+-->
+
+<div class="min-h-screen bg-slate-50 py-8 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto">
+
+        <header class="text-center mb-12">
+            <div class="inline-block bg-[#4A235A] text-[#F1C40F] font-bold px-5 py-1.5 rounded-full text-xs mb-6 tracking-widest uppercase shadow-sm">
+                Diagnóstico de Mentalidade Financeira
+            </div>
+            <h1 class="text-3xl md:text-5xl font-black text-[#4A235A] mb-4 leading-tight">
+                Qual é a sua Frequência da Prosperidade?
+            </h1>
+            <p class="text-base md:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Responda às 15 afirmações abaixo. Atribua <strong>1 para Nunca</strong> e <strong>5 para Sempre</strong>. Nosso sistema calculará sua vibração financeira automaticamente após o envio.
+            </p>
+        </header>
+
+        <main id="app-container">
+            <div class="space-y-8">
+                
+                <div class="bg-white rounded-3xl shadow-lg p-6 md:p-8 border-t-8 border-[#4A235A]">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <div class="w-12 h-12 bg-[#4A235A]/10 rounded-2xl flex items-center justify-center text-2xl">🧠</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-[#4A235A] uppercase tracking-wider">Mentalidade e Merecimento</h3>
+                            <p class="text-xs text-gray-400">Escala: 1 (Nunca) | 5 (Sempre)</p>
+                        </div>
+                    </div>
+                    <div id="block-1-questions" class="space-y-10"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-lg p-6 md:p-8 border-t-8 border-[#E67E22]">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <div class="w-12 h-12 bg-[#E67E22]/10 rounded-2xl flex items-center justify-center text-2xl">⚖️</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-[#4A235A] uppercase tracking-wider">Gestão e Comportamento</h3>
+                            <p class="text-xs text-gray-400">Escala: 1 (Nunca) | 5 (Sempre)</p>
+                        </div>
+                    </div>
+                    <div id="block-2-questions" class="space-y-10"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-lg p-6 md:p-8 border-t-8 border-[#27AE60]">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <div class="w-12 h-12 bg-[#27AE60]/10 rounded-2xl flex items-center justify-center text-2xl">🚀</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-[#4A235A] uppercase tracking-wider">Visão e Estratégia</h3>
+                            <p class="text-xs text-gray-400">Escala: 1 (Nunca) | 5 (Sempre)</p>
+                        </div>
+                    </div>
+                    <div id="block-3-questions" class="space-y-10"></div>
+                </div>
+
+                <div class="text-center py-10">
+                    <button id="submit-btn" class="group bg-[#4A235A] hover:bg-[#341941] text-white px-10 py-5 rounded-2xl font-bold text-xl shadow-2xl transition-all hover:-translate-y-1 w-full md:w-auto">
+                        Gerar Meu Resultado Automático 
+                        <span class="inline-block transition-transform group-hover:translate-x-1 ml-2">→</span>
+                    </button>
+                    <p id="validation-error" class="hidden text-[#C0392B] mt-4 font-medium animate-pulse">
+                        ⚠️ Por favor, responda todas as perguntas para liberar o diagnóstico.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <section id="results-dashboard" class="hidden opacity-0 transition-opacity duration-700 mt-12">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-black text-[#4A235A]">Seu Diagnóstico Financeiro</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-3xl shadow-xl p-8 flex flex-col items-center justify-center text-center">
+                    <span class="text-sm font-bold text-gray-400 uppercase mb-2">Pontuação Total</span>
+                    <div class="text-8xl font-black text-[#4A235A] mb-2" id="res-score">0</div>
+                    <p class="text-gray-400 mb-6">de 75 pontos</p>
+                    
+                    <div id="res-badge" class="px-6 py-2 rounded-full font-bold text-white text-sm uppercase tracking-widest mb-6"></div>
+                    
+                    <div class="w-full text-left p-6 rounded-2xl bg-gray-50 border-l-4" id="res-card-border">
+                        <h4 class="font-bold text-lg mb-2" id="res-title"></h4>
+                        <p class="text-sm text-gray-600 leading-relaxed" id="res-description"></p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-xl p-8">
+                    <h3 class="font-bold text-[#4A235A] text-center mb-6">Índice de Prosperidade</h3>
+                    <div class="chart-container">
+                        <canvas id="donutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl p-8 mb-12">
+                <h3 class="font-bold text-[#4A235A] text-center mb-8">Equilíbrio dos Pilares</h3>
+                <div class="chart-container h-[400px]">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-[#4A235A] to-[#2C3E50] rounded-3xl p-10 text-center text-white shadow-2xl">
+                <h3 class="text-2xl md:text-3xl font-bold mb-4">Pronto para o próximo nível?</h3>
+                <p class="mb-8 text-gray-200 max-w-xl mx-auto font-light">
+                    O conhecimento sem ação é apenas entretenimento. Use este diagnóstico para virar o jogo. Não se esqueça de entrar no grupo da nossa Maratona.
+                </p>
+                <a href="https://sndflw.com/i/iczuUgsOvgAlwZd0fPLu" target="_blank" class="inline-block bg-[#F1C40F] hover:bg-yellow-400 text-[#4A235A] font-black px-12 py-5 rounded-xl text-xl shadow-lg transition-transform hover:scale-105 uppercase tracking-tight">
+                    ENTRAR NO GRUPO
+                </a>
+            </div>
+        </section>
+
+        <footer class="mt-20 text-center text-gray-400 text-xs pb-10">
+            &copy; 2025 Metodologia Destrave sua Prosperidade.
+        </footer>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        "Acredito que posso ganhar muito mais dinheiro do que ganho hoje.",
+        "Sinto que mereço prosperar financeiramente.",
+        "Vejo oportunidades de crescimento ao meu redor diariamente.",
+        "Acredito que riqueza é algo possível e acessível para mim.",
+        "Acredito que o dinheiro gera coisas boas para mim e outros.",
+        "Tenho controle total sobre o que entra e sai da minha conta.",
+        "Consigo guardar ou investir uma parte do que ganho mensalmente.",
+        "Evito decisões impulsivas e emocionais com dinheiro.",
+        "Busco aprender constantemente sobre investimentos.",
+        "Tomo decisões financeiras pensando no meu eu do futuro.",
+        "Busco ativamente novas formas de aumentar minha renda.",
+        "Tenho um plano claro e escrito para minhas metas financeiras.",
+        "Ajo com estratégia mesmo quando sinto receio ou medo.",
+        "Assumo total responsabilidade pelos meus resultados atuais.",
+        "Meu foco é na expansão da renda, não apenas no corte de gastos."
+    ];
+
+    let scores = Array(15).fill(0);
+
+    const wrap = (s, n = 16) => {
+        let lines = [];
+        let cur = '';
+        s.split(' ').forEach(w => {
+            if ((cur + w).length > n) { lines.push(cur.trim()); cur = w + ' '; }
+            else { cur += w + ' '; }
+        });
+        if (cur.trim()) lines.push(cur.trim());
+        return lines;
+    };
+
+    const ttConfig = {
+        callbacks: {
+            title: function(items) {
+                const label = items[0].chart.data.labels[items[0].dataIndex];
+                return Array.isArray(label) ? label.join(' ') : label;
+            }
+        }
+    };
+
+    const renderQuestions = () => {
+        const containers = [
+            document.getElementById('block-1-questions'),
+            document.getElementById('block-2-questions'),
+            document.getElementById('block-3-questions')
+        ];
+        
+        const labels = ["Nunca", "Raramente", "Às vezes", "Frequente", "Sempre"];
+
+        questions.forEach((q, i) => {
+            const blockIdx = Math.floor(i / 5);
+            const html = `
+                <div class="question-row">
+                    <p class="text-sm md:text-base font-semibold text-[#2C3E50] mb-4">${i + 1}. ${q}</p>
+                    <div class="flex justify-between gap-1 md:gap-3">
+                        ${[1, 2, 3, 4, 5].map(v => `
+                            <button onclick="pick(${i}, ${v}, this)" class="score-btn flex-1 py-2 md:py-3 border-2 border-gray-100 rounded-xl bg-gray-50/50 text-gray-400 font-bold text-sm md:text-lg focus:outline-none">
+                                <span>${v}</span>
+                                <span class="text-[8px] md:text-[10px] font-normal uppercase mt-1 text-gray-400">${labels[v-1]}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            containers[blockIdx].insertAdjacentHTML('beforeend', html);
+        });
+    };
+
+    window.pick = (idx, val, btn) => {
+        scores[idx] = val;
+        const btns = btn.parentElement.querySelectorAll('.score-btn');
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('validation-error').classList.add('hidden');
+    };
+
+    let radar = null, donut = null;
+
+    const showResults = (b1, b2, b3, total) => {
+        const dash = document.getElementById('results-dashboard');
+        dash.classList.remove('hidden');
+        setTimeout(() => dash.classList.add('opacity-100'), 50);
+
+        document.getElementById('res-score').innerText = total;
+        const badge = document.getElementById('res-badge');
+        const title = document.getElementById('res-title');
+        const desc = document.getElementById('res-description');
+        const border = document.getElementById('res-card-border');
+
+        if (total <= 35) {
+            badge.innerText = "Frequência de Escassez";
+            badge.style.backgroundColor = "#C0392B";
+            title.innerText = "Modo Sobrevivência";
+            desc.innerText = "Seu foco está no medo e na falta. Sem uma mudança radical de mentalidade e método, você continuará repetindo ciclos de escassez.";
+            border.style.borderColor = "#C0392B";
+        } else if (total <= 55) {
+            badge.innerText = "Frequência em Transição";
+            badge.style.backgroundColor = "#F1C40F"; badge.style.color = "#4A235A";
+            title.innerText = "Fase de Despertar";
+            desc.innerText = "Você já saiu do zero, mas sua consistência falha. Você oscila entre períodos de ganho e autossabotagem por falta de clareza.";
+            border.style.borderColor = "#F1C40F";
+        } else {
+            badge.innerText = "Frequência de Prosperidade";
+            badge.style.backgroundColor = "#27AE60";
+            title.innerText = "Caminho da Abundância";
+            desc.innerText = "Sua mentalidade e ações estão alinhadas. O desafio agora é escala: otimizar seus processos para multiplicar o que já está funcionando.";
+            border.style.borderColor = "#27AE60";
+        }
+
+        if (radar) radar.destroy();
+        radar = new Chart(document.getElementById('radarChart'), {
+            type: 'radar',
+            data: {
+                labels: [wrap('Mentalidade'), wrap('Gestão'), wrap('Visão')],
+                datasets: [{
+                    label: 'Sua Vibração',
+                    data: [b1, b2, b3],
+                    backgroundColor: 'rgba(230, 126, 34, 0.2)',
+                    borderColor: '#E67E22',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#4A235A'
+                }, {
+                    label: 'Excelência',
+                    data: [25, 25, 25],
+                    backgroundColor: 'rgba(39, 174, 96, 0.05)',
+                    borderColor: 'rgba(39, 174, 96, 0.3)',
+                    borderDash: [5, 5],
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { tooltip: ttConfig },
+                scales: { r: { min: 0, max: 25, ticks: { display: false } } }
+            }
+        });
+
+        if (donut) donut.destroy();
+        donut = new Chart(document.getElementById('donutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: [wrap('Obtido'), wrap('Restante')],
+                datasets: [{
+                    data: [total, 75 - total],
+                    backgroundColor: ['#4A235A', '#f3f3f3'],
+                    borderWidth: 0
+                }]
+            },
+            options: { cutout: '80%', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: ttConfig } }
+        });
+
+        dash.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    document.getElementById('submit-btn').onclick = () => {
+        if (scores.includes(0)) {
+            document.getElementById('validation-error').classList.remove('hidden');
+            return;
+        }
+        const b1 = scores.slice(0, 5).reduce((a, b) => a + b, 0);
+        const b2 = scores.slice(5, 10).reduce((a, b) => a + b, 0);
+        const b3 = scores.slice(10, 15).reduce((a, b) => a + b, 0);
+        showResults(b1, b2, b3, b1 + b2 + b3);
+    };
+
+    window.onload = () => {
+        renderQuestions();
+    };
+</script>
+</body>
+</html>
